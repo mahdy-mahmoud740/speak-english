@@ -68,8 +68,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F5BFF">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div class="app">
@@ -198,15 +197,28 @@ $("next").onclick=()=>{i=(i+1)%list.length;show()};
 $("prev").onclick=()=>{i=(i-1+list.length)%list.length;show()};
 if(!SR)$("note").textContent="التعرف على الصوت شغّال على Chrome وSafari. ممكن تستخدم باقي الميزات في أي متصفح.";
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+async function webT(q){
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const m=await j("https://api.mymemory.translated.net/get?langpair=ar|en&q="+encodeURIComponent(q));
+const en=String((m.responseData&&m.responseData.translatedText)||"").trim();
+if(!en||/MYMEMORY|INVALID/i.test(en))throw 0;
+const d={en,ipa:"",ar:"",s:"",sa:""};
+if(/^[A-Za-z'-]+$/.test(en)){try{const e=await j("https://api.dictionaryapi.dev/v2/entries/en/"+encodeURIComponent(en.toLowerCase()));
+const p=e[0].phonetics.find(x=>x.text);if(p)d.ipa=p.text.replace(/\//g,"");
+for(const mm of e[0].meanings)for(const df of mm.definitions)if(!d.s&&df.example)d.s=df.example}catch(x){}}
+if(d.s){try{const t=await j("https://api.mymemory.translated.net/get?langpair=en|ar&q="+encodeURIComponent(d.s));d.sa=String(t.responseData.translatedText||"")}catch(x){}}
+return d}
 async function translate(){
 const q=$("q").value.trim();if(!q)return;
 const o=$("tout");o.textContent="بترجم…";
 let sample=null;try{sample=window.claude?await claude.use("sample"):null}catch(e){}
-if(!sample){o.textContent="الترجمة شغالة بس لما تفتح التطبيق وإنت مسجل دخول في Claude.";return}
+if(!sample){try{const d=await webT(q);showT(d,q,o)}catch(e){o.textContent="ماقدرتش أترجم. اتأكد إن النت شغال وجرّب تاني."}return}
 try{
 const r=await sample.json('Translate the Arabic text below into natural English. Reply ONLY with JSON, no other text: {"en":"the English word or phrase","ipa":"American IPA without slashes","ar_pron":"how to read it aloud using Arabic letters","sentence":"one simple English example sentence using it","sentence_ar":"Arabic translation of that sentence"}. Arabic text: '+JSON.stringify(q));
 const d={en:String(r.en||"").trim(),ipa:String(r.ipa||""),ar:String(r.ar_pron||""),s:String(r.sentence||""),sa:String(r.sentence_ar||"")};
 if(!d.en)throw 0;
+showT(d,q,o)}catch(e){o.textContent="ماقدرتش أترجم دلوقتي. جرّب تاني."}}
+function showT(d,q,o){
 o.textContent="";
 const b=el("div");
 b.append(el("div","ten",d.en),el("div","tip",d.ipa?"/"+d.ipa+"/":""),el("div","tap",d.ar?"النطق: "+d.ar:""),el("div","tsent",d.s),el("div","tsar",d.sa));
@@ -214,10 +226,14 @@ const row=el("div","trow");
 const h=el("button","ghost","🔊 اسمع");h.onclick=()=>say(d.en,.85);
 const a=el("button","ghost","➕ أضف للتمرين");
 a.onclick=()=>{if(!W.some(x=>x[1]===d.en)){const w=["كلماتي",d.en,q,d.s,d.sa];W.push(w);P[d.en]=[d.ipa,d.ar];st.custom=st.custom||[];st.custom.push({w,p:P[d.en]});save();if(!cats.includes("كلماتي")){cats.push("كلماتي");renderChips()}}a.textContent="✓ اتضافت";a.disabled=true};
-row.append(h,a);b.append(row);o.append(b);
-}catch(e){o.textContent="ماقدرتش أترجم دلوقتي. جرّب تاني."}}
+row.append(h,a);b.append(row);o.append(b)}
 $("go").onclick=translate;
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")translate()});
+(function(){let last="";try{last=localStorage.getItem("np-last")||""}catch(e){}
+let pool=list.map((w,k)=>k).filter(k=>!st.done[list[k][1]]&&list[k][1]!==last);
+if(!pool.length)pool=list.map((w,k)=>k).filter(k=>list[k][1]!==last);
+i=pool[Math.floor(Math.random()*pool.length)];
+try{localStorage.setItem("np-last",list[i][1])}catch(e){}})();
 renderChips();show();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
