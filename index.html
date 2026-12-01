@@ -66,6 +66,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tsent{margin-top:8px;font-size:15px}
 .trow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5BFF">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <div class="app">
@@ -216,5 +220,6 @@ $("go").onclick=translate;
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")translate()});
 renderChips();show();
 </script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
