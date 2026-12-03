@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F5BFF">
+<meta name="mobile-web-app-capable" content="yes">
 <title>انطقها صح – تدريب النطق الإنجليزي</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -66,9 +69,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tsent{margin-top:8px;font-size:15px}
 .trow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2F5BFF">
-<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div class="app">
@@ -93,9 +93,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <button class="ghost" id="hearS">🔊 اسمع الجملة</button>
 </section>
 <div class="nav"><button id="prev">السابق</button><button class="next" id="next">الكلمة التالية</button></div>
+<button class="ghost" id="more" style="width:100%;margin-top:10px">➕ كلمات جديدة في الفئة دي (بلا حدود)</button>
 <section class="tool">
-<h2>ترجم كلمة أو جملة من العربي للإنجليزي</h2>
-<div class="tin"><input id="q" type="text" dir="rtl" placeholder="اكتب كلمة بالعربي…" autocomplete="off"><button id="go">ترجم</button></div>
+<h2>ترجم أي كلمة أو جملة (عربي ⇄ إنجليزي)</h2>
+<div class="tin"><input id="q" type="text" dir="rtl" placeholder="اكتب أي كلمة بالعربي أو الإنجليزي…" autocomplete="off"><button id="go">ترجم</button></div>
 <div id="tout" aria-live="polite"></div>
 </section>
 <p class="note" id="note"></p>
@@ -131,11 +132,14 @@ const W=[
 ["شغل","responsible","مسؤول","I’m responsible for the new team.","أنا مسؤول عن الفريق الجديد."],
 ["شغل","achieve","يحقق","You can achieve your goals with practice.","تقدر تحقق أهدافك بالتدريب."]
 ];
+const X={"صحة":"headache=صداع,fever=حمى,medicine=دواء,prescription=وصفة طبية,symptom=عرض مرضي,injury=إصابة,allergy=حساسية,pharmacy=صيدلية,recover=يتعافى,exercise=تمرين,diet=نظام غذائي,healthy=صحي,cough=سعال,dizzy=دايخ,surgery=عملية جراحية,patient=مريض","تعليم":"lecture=محاضرة,assignment=واجب,exam=امتحان,graduate=يتخرج,scholarship=منحة دراسية,subject=مادة دراسية,research=بحث,degree=شهادة جامعية,grade=درجة,semester=فصل دراسي,professor=أستاذ جامعي,textbook=كتاب مدرسي,knowledge=معرفة,review=يراجع,attend=يحضر","تكنولوجيا":"password=كلمة مرور,download=يحمّل,upload=يرفع,screen=شاشة,battery=بطارية,update=تحديث,website=موقع إلكتروني,application=تطبيق,network=شبكة,device=جهاز,software=برنامج,install=يثبّت,charge=يشحن,delete=يحذف,search=يبحث,connection=اتصال","مشاعر":"nervous=متوتر,proud=فخور,jealous=غيور,disappointed=محبط,grateful=ممتن,embarrassed=محرج,confident=واثق,lonely=وحيد,curious=فضولي,exhausted=منهك,relieved=مرتاح,anxious=قلق,excited=متحمس,upset=منزعج,patience=صبر","طبيعة":"weather=طقس,forest=غابة,mountain=جبل,river=نهر,island=جزيرة,desert=صحراء,temperature=درجة حرارة,thunder=رعد,environment=بيئة,wildlife=حياة برية,drought=جفاف,flood=فيضان,breeze=نسيم,harvest=حصاد,sunrise=شروق الشمس","تسوق":"discount=خصم,receipt=إيصال,refund=استرداد المبلغ,customer=عميل,cashier=أمين الصندوق,bargain=صفقة رابحة,cheap=رخيص,expensive=غالي,afford=يتحمل ثمن,warranty=ضمان,exchange=يستبدل,delivery=توصيل,brand=ماركة,quality=جودة,sale=تخفيضات","بيت":"furniture=أثاث,landlord=مالك العقار,rent=إيجار,neighborhood=حي سكني,apartment=شقة,ceiling=سقف,curtain=ستارة,drawer=درج,laundry=غسيل,repair=يصلح,cleaning=تنظيف,garbage=قمامة,balcony=شرفة,elevator=مصعد,roommate=شريك سكن","علاقات":"relationship=علاقة,friendship=صداقة,argue=يتجادل,apologize=يعتذر,trust=ثقة,support=يدعم,respect=احترام,misunderstanding=سوء فهم,advice=نصيحة,invite=يدعو,introduce=يقدّم,gossip=ثرثرة,relative=قريب,promise=وعد,forgive=يسامح"};
+for(const c in X)X[c].split(",").forEach(p=>{const q=p.split("=");W.push([c,q[0],q[1],"",""])});
 const $=id=>document.getElementById(id);
 let cat="الكل",list=W,i=0,st={pts:0,stk:0,done:{},custom:[]};
 try{const s=JSON.parse(localStorage.getItem("np-state")||"null");if(s&&s.done)st=Object.assign(st,s)}catch(e){}
 const P={schedule:["ˈskedʒuːl","سكيجول"],neighbor:["ˈneɪbər","نيبر"],comfortable:["ˈkʌmftəbəl","كامفتربل"],borrow:["ˈbɑːroʊ","بارو"],improve:["ɪmˈpruːv","إمبروف"],appointment:["əˈpɔɪntmənt","أبوينتمنت"],experience:["ɪkˈspɪriəns","إكسبيريانس"],decide:["dɪˈsaɪd","ديسايد"],luggage:["ˈlʌɡɪdʒ","لاجيج"],reservation:["ˌrezərˈveɪʃn","ريزرفيشن"],departure:["dɪˈpɑːrtʃər","ديبارتشر"],passport:["ˈpæspɔːrt","باسبورت"],destination:["ˌdestɪˈneɪʃn","ديستينيشن"],delay:["dɪˈleɪ","ديلاي"],souvenir:["ˌsuːvəˈnɪr","سوفينير"],ingredient:["ɪnˈɡriːdiənt","إنجريديانت"],delicious:["dɪˈlɪʃəs","ديليشس"],recipe:["ˈresəpi","ريسيبي"],vegetarian:["ˌvedʒɪˈteriən","فيجيتيريان"],appetizer:["ˈæpɪtaɪzər","أبيتايزر"],leftovers:["ˈleftoʊvərz","ليفتأوفرز"],deadline:["ˈdedlaɪn","ديدلاين"],colleague:["ˈkɑːliːɡ","كوليج"],negotiate:["nɪˈɡoʊʃieɪt","نيجوشييت"],promotion:["prəˈmoʊʃn","بروموشن"],salary:["ˈsæləri","سالاري"],responsible:["rɪˈspɑːnsəbl","ريسبونسبل"],achieve:["əˈtʃiːv","أتشيف"]};
 (st.custom||[]).forEach(c=>{W.push(c.w);P[c.w[1]]=c.p});
+(st.more||[]).forEach(m=>W.push([m[0],m[1],m[2],"",""]));
 let cats=["الكل",...new Set(W.map(w=>w[0]))];
 function save(){try{localStorage.setItem("np-state",JSON.stringify(st))}catch(e){}}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -145,7 +149,7 @@ if("speechSynthesis" in window){pick();speechSynthesis.onvoiceschanged=pick}
 function say(t,rate){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=rate||.9;speechSynthesis.speak(u)}
 function renderChips(){$("chips").innerHTML="";cats.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",c===cat);b.onclick=()=>{cat=c;list=c==="الكل"?W:W.filter(w=>w[0]===c);i=0;renderChips();show()};$("chips").appendChild(b)})}
 function show(){
-const w=list[i];$("word").textContent=w[1];$("ar").textContent=w[2];
+const w=list[i];$("word").textContent=w[1];$("ar").textContent=w[2]||"…";
 const p=P[w[1]];$("ipa").textContent=p?"/"+p[0]+"/":"";$("apr").textContent=p&&p[1]?"النطق: "+p[1]:"";
 const re=new RegExp("("+w[1].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");
 $("en").innerHTML=w[3].replace(re,"<mark>$1</mark>");$("tr").textContent=w[4];
@@ -153,7 +157,8 @@ $("card").className="card";$("res").className="res";$("res").innerHTML="";
 $("hint").textContent=SR?"اضغط على الميكروفون وانطق الكلمة":"";
 const d=list.filter(x=>st.done[x[1]]).length;
 $("bar").style.width=(d/list.length*100)+"%";$("cnt").textContent="الكلمة "+(i+1)+" من "+list.length+" · أتقنت "+d;
-$("pts").textContent=st.pts;$("stk").textContent=st.stk}
+$("pts").textContent=st.pts;$("stk").textContent=st.stk;
+if(!w[3]){$("en").textContent="";$("tr").textContent="جاري تحميل الجملة…";enrich(w)}}
 function lev(a,b){const m=[];for(let x=0;x<=a.length;x++){m[x]=[x]}for(let y=1;y<=b.length;y++)m[0][y]=y;for(let x=1;x<=a.length;x++)for(let y=1;y<=b.length;y++)m[x][y]=Math.min(m[x-1][y]+1,m[x][y-1]+1,m[x-1][y-1]+(a[x-1]===b[y-1]?0:1));return m[a.length][b.length]}
 function judge(target,alts){
 const t=target.toLowerCase();
@@ -197,6 +202,28 @@ $("next").onclick=()=>{i=(i+1)%list.length;show()};
 $("prev").onclick=()=>{i=(i-1+list.length)%list.length;show()};
 if(!SR)$("note").textContent="التعرف على الصوت شغّال على Chrome وSafari. ممكن تستخدم باقي الميزات في أي متصفح.";
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const hl=(s,k)=>{const e=$("en");e.textContent="";const x=s.toLowerCase().indexOf(k.toLowerCase());if(x<0){e.textContent=s;return}const m=document.createElement("mark");m.textContent=s.substr(x,k.length);e.append(s.slice(0,x),m,s.slice(x+k.length))};
+async function webD(en){
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const d={ipa:"",ap:"",s:"",sa:""};
+try{const e=await j("https://api.dictionaryapi.dev/v2/entries/en/"+encodeURIComponent(en.toLowerCase()));const p=e[0].phonetics.find(x=>x.text);if(p)d.ipa=p.text.replace(/\//g,"");for(const mm of e[0].meanings)for(const df of mm.definitions)if(!d.s&&df.example)d.s=df.example}catch(x){}
+if(!d.s)d.s="I learned a new word today: "+en+".";
+try{const t=await j("https://api.mymemory.translated.net/get?langpair=en|ar&q="+encodeURIComponent(d.s));d.sa=String(t.responseData.translatedText||"")}catch(x){}
+return d}
+async function getInfo(en,ar){
+let sample=null;try{sample=window.claude?await claude.use("sample"):null}catch(e){}
+if(sample){const r=await sample.json('Give data for the English word or phrase "'+en+'". Reply ONLY with JSON: {"meaning_ar":"short Arabic meaning","ipa":"American IPA without slashes","ar_pron":"how to read it aloud with Arabic letters","sentence":"one simple intermediate-level English sentence using it","sentence_ar":"Arabic translation of the sentence"}'+(ar?' The intended Arabic meaning is: '+ar:''));return{ar:String(r.meaning_ar||ar||""),ipa:String(r.ipa||""),ap:String(r.ar_pron||""),s:String(r.sentence||""),sa:String(r.sentence_ar||"")}}
+const d=await webD(en);
+if(!ar){const m=await (await fetch("https://api.mymemory.translated.net/get?langpair=en|ar&q="+encodeURIComponent(en))).json();ar=String(m.responseData.translatedText||"")}
+d.ar=ar;return d}
+async function enrich(w){
+const key=w[1];st.cache=st.cache||{};let c=st.cache[key];
+if(!c){try{c=await getInfo(key,w[2])}catch(e){c=null}if(c&&c.s){st.cache[key]=c;save()}}
+if(list[i]!==w)return;
+if(c&&c.ar&&!w[2]){w[2]=c.ar;$("ar").textContent=c.ar}
+if(c&&c.s){w[3]=c.s;w[4]=c.sa;hl(c.s,key);$("tr").textContent=c.sa;if(c.ipa&&!P[key]){P[key]=[c.ipa,c.ap||""];$("ipa").textContent="/"+c.ipa+"/";$("apr").textContent=c.ap?"النطق: "+c.ap:""}}
+else{$("tr").textContent="مفيش جملة متاحة للكلمة دي دلوقتي."}}
+async function addEn(q,o){o.textContent="بترجم…";try{const c=await getInfo(q,"");showT({en:q,ipa:c.ipa,ar:c.ap,s:c.s,sa:c.sa},c.ar,o)}catch(e){o.textContent="ماقدرتش أجيب الكلمة. اتأكد إن النت شغال وجرّب تاني."}}
 async function webT(q){
 const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 const m=await j("https://api.mymemory.translated.net/get?langpair=ar|en&q="+encodeURIComponent(q));
@@ -210,7 +237,7 @@ if(d.s){try{const t=await j("https://api.mymemory.translated.net/get?langpair=en
 return d}
 async function translate(){
 const q=$("q").value.trim();if(!q)return;
-const o=$("tout");o.textContent="بترجم…";
+const o=$("tout");if(/^[A-Za-z][A-Za-z\s'-]*$/.test(q)){addEn(q,o);return}o.textContent="بترجم…";
 let sample=null;try{sample=window.claude?await claude.use("sample"):null}catch(e){}
 if(!sample){try{const d=await webT(q);showT(d,q,o)}catch(e){o.textContent="ماقدرتش أترجم. اتأكد إن النت شغال وجرّب تاني."}return}
 try{
@@ -221,7 +248,7 @@ showT(d,q,o)}catch(e){o.textContent="ماقدرتش أترجم دلوقتي. ج�
 function showT(d,q,o){
 o.textContent="";
 const b=el("div");
-b.append(el("div","ten",d.en),el("div","tip",d.ipa?"/"+d.ipa+"/":""),el("div","tap",d.ar?"النطق: "+d.ar:""),el("div","tsent",d.s),el("div","tsar",d.sa));
+b.append(el("div","ten",d.en),el("div","tap","المعنى: "+q),el("div","tip",d.ipa?"/"+d.ipa+"/":""),el("div","tap",d.ar?"النطق: "+d.ar:""),el("div","tsent",d.s),el("div","tsar",d.sa));
 const row=el("div","trow");
 const h=el("button","ghost","🔊 اسمع");h.onclick=()=>say(d.en,.85);
 const a=el("button","ghost","➕ أضف للتمرين");
@@ -229,6 +256,28 @@ a.onclick=()=>{if(!W.some(x=>x[1]===d.en)){const w=["كلماتي",d.en,q,d.s,d.
 row.append(h,a);b.append(row);o.append(b)}
 $("go").onclick=translate;
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")translate()});
+const TOP={"يومي":"home","سفر":"travel","أكل":"food","شغل":"business","صحة":"health","تعليم":"school","تكنولوجيا":"technology","مشاعر":"emotion","طبيعة":"nature","تسوق":"shopping","بيت":"house","علاقات":"family"};
+async function more(){
+const b=$("more");b.disabled=true;b.textContent="بجيب كلمات جديدة…";
+const c=cat==="الكل"?cats[1+Math.floor(Math.random()*(cats.length-1))]:cat;
+const topic=TOP[c]||"general";
+const have=new Set(W.map(w=>w[1].toLowerCase()));
+let out=[];
+try{
+let sample=null;try{sample=window.claude?await claude.use("sample"):null}catch(e){}
+if(sample){const ex=W.filter(w=>w[0]===c).map(w=>w[1]).slice(0,80).join(", ");
+const r=await sample.json('Give 30 useful intermediate-level (B1-B2) English words about "'+topic+'" that are not in this list: '+ex+'. Reply ONLY with a JSON array like [{"en":"word","ar":"short Arabic meaning"}]');
+out=(Array.isArray(r)?r:(r.words||[])).map(x=>[String(x.en||"").trim().toLowerCase(),String(x.ar||"").trim()])}
+else{const r=await (await fetch("https://api.datamuse.com/words?md=f&max=300&topics="+topic)).json();
+out=r.filter(x=>/^[a-z]{4,12}$/.test(x.word)&&(x.tags||[]).some(t=>{const f=parseFloat(t.slice(2));return t.startsWith("f:")&&f>1&&f<80})).map(x=>[x.word,""]).sort(()=>Math.random()-.5)}
+}catch(e){}
+let n=0,first=null;st.more=st.more||[];
+for(const [en,ar] of out){if(n>=30)break;if(!/^[a-z][a-z\s'-]*$/.test(en)||have.has(en))continue;have.add(en);const w=[c,en,ar,"",""];W.push(w);st.more.push([c,en,ar]);if(!first)first=w;n++}
+save();
+if(n){if(cat!=="الكل")list=W.filter(w=>w[0]===cat);i=list.indexOf(first);show()}
+else $("hint").textContent="ماقدرتش أجيب كلمات جديدة. اتأكد إن النت شغال وجرّب تاني.";
+b.disabled=false;b.textContent="➕ كلمات جديدة في الفئة دي (بلا حدود)"}
+$("more").onclick=more;
 (function(){let last="";try{last=localStorage.getItem("np-last")||""}catch(e){}
 let pool=list.map((w,k)=>k).filter(k=>!st.done[list[k][1]]&&list[k][1]!==last);
 if(!pool.length)pool=list.map((w,k)=>k).filter(k=>list[k][1]!==last);
